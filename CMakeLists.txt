@@ -8,3 +8,7 @@ add_executable(loglens
   src/main.cpp
   src/parser.cpp
 )
+
+enable_testing()
+add_executable(test_parser tests/test_parser.cpp src/parser.cpp)
+add_test(NAME parser COMMAND test_parser)
