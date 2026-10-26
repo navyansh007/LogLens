@@ -36,6 +36,11 @@ int main() {
   check(!parseLine("1.2.3.4 - - [28/Nov/2026:14:32:01 +0530] \"GET /home HTTP/1.1\" abc 10"),
         "bad status is rejected");
 
+  // Nginx writes "-" when no bytes were sent.
+  auto no_bytes = parseLine("1.2.3.4 - - [28/Nov/2026:09:05:00 +0530] \"GET /home HTTP/1.1\" 304 - \"-\" \"curl\"");
+  check(no_bytes.has_value(), "dash bytes line parses");
+  check(no_bytes && no_bytes->bytes == 0, "dash bytes is 0");
+
   cout << (failures == 0 ? "All tests passed" : "Some tests failed") << endl;
   return failures == 0 ? 0 : 1;
 }

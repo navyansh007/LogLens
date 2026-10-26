@@ -80,10 +80,8 @@ optional<LogEntry> parseLine(const string& line) {
 
   size_t bytes_end = line.find(' ', status_end + 1);
   long bytes = toNumber(line.substr(status_end + 1, bytes_end - status_end - 1));
-  if (bytes < 0) {
-    return nullopt;
-  }
-  entry.bytes = bytes;
+  // "-" means no bytes were sent.
+  entry.bytes = bytes < 0 ? 0 : bytes;
 
   return entry;
 }
