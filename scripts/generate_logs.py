@@ -18,9 +18,17 @@ AGENTS = ["Mozilla/5.0", "curl/8.4.0", "Python-urllib/3.11"]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lines", type=int, default=10000)
+    parser.add_argument("--bad", type=int, default=3,
+                        help="number of broken lines to mix in")
     args = parser.parse_args()
 
+    bad_positions = set(random.sample(range(args.lines), min(args.bad, args.lines)))
+
     for i in range(args.lines):
+        if i in bad_positions:
+            print("this is a broken line")
+            continue
+
         # Spread the lines over a few hours of one day.
         seconds = int(i * (4 * 3600) / max(args.lines, 1))
         hour = 10 + seconds // 3600
