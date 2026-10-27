@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -53,5 +54,17 @@ int main(int argc, char* argv[]) {
   for (auto& item : topItems(stats.ip_counts, 3)) {
     cout << "  " << item.first << " (" << item.second << ")" << endl;
   }
+
+  // Find the minute with the most requests.
+  int busiest = 0;
+  long busiest_count = 0;
+  for (auto& item : stats.minute_counts) {
+    if (item.second > busiest_count) {
+      busiest = item.first;
+      busiest_count = item.second;
+    }
+  }
+  printf("Busiest minute: %02d:%02d (%ld requests)\n",
+         busiest / 60, busiest % 60, busiest_count);
   return 0;
 }

@@ -1,4 +1,4 @@
-// Counts status codes, paths and IPs.
+// Counts status codes, paths, IPs and requests per minute.
 
 #ifndef LOGLENS_STATS_H_
 #define LOGLENS_STATS_H_
@@ -20,6 +20,7 @@ struct Stats {
   map<int, long> status_counts;
   unordered_map<string, long> path_counts;
   unordered_map<string, long> ip_counts;
+  map<int, long> minute_counts;  // Key is hour * 60 + minute.
 };
 
 // Adds one entry to the counters.

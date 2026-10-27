@@ -8,6 +8,7 @@ void addEntry(Stats& stats, const LogEntry& entry) {
   stats.status_counts[entry.status]++;
   stats.path_counts[entry.path]++;
   stats.ip_counts[entry.ip]++;
+  stats.minute_counts[entry.hour * 60 + entry.minute]++;
 }
 
 // Used to sort pairs by count, biggest first.
