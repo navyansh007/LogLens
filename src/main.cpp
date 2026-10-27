@@ -3,6 +3,7 @@
 #include <string>
 
 #include "parser.h"
+#include "stats.h"
 
 using namespace std;
 
@@ -24,17 +25,33 @@ int main(int argc, char* argv[]) {
     return 1;
   }
 
-  long total = 0;
-  long bad = 0;
+  Stats stats;
   string line;
   while (getline(file, line)) {
-    total++;
+    stats.total++;
     auto entry = parseLine(line);
     if (!entry) {
-      bad++;
+      stats.bad++;
+      continue;
     }
+    addEntry(stats, *entry);
   }
 
-  cout << "Parsed " << total << " lines, " << bad << " bad lines" << endl;
+  cout << "Parsed " << stats.total << " lines, " << stats.bad << " bad lines" << endl;
+
+  cout << "Status codes:" << endl;
+  for (auto& item : stats.status_counts) {
+    cout << "  " << item.first << ": " << item.second << endl;
+  }
+
+  cout << "Top endpoints:" << endl;
+  for (auto& item : topItems(stats.path_counts, 3)) {
+    cout << "  " << item.first << " (" << item.second << ")" << endl;
+  }
+
+  cout << "Top IPs:" << endl;
+  for (auto& item : topItems(stats.ip_counts, 3)) {
+    cout << "  " << item.first << " (" << item.second << ")" << endl;
+  }
   return 0;
 }

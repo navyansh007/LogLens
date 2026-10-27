@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(loglens
   src/main.cpp
   src/parser.cpp
+  src/stats.cpp
 )
 
 enable_testing()
