@@ -1,0 +1,23 @@
+// Decides which log entries the user wants to see.
+
+#ifndef LOGLENS_FILTER_H_
+#define LOGLENS_FILTER_H_
+
+#include <string>
+
+#include "parser.h"
+
+using namespace std;
+
+// Filters from the command line. -1 or "" means not set.
+struct Filter {
+  int status = -1;
+};
+
+// Turns "500" into 500. Returns -1 if it is not a 3 digit code.
+int parseStatus(const string& text);
+
+// Returns true if the entry passes every filter that is set.
+bool matches(const Filter& filter, const LogEntry& entry);
+
+#endif  // LOGLENS_FILTER_H_
