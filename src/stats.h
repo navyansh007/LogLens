@@ -17,6 +17,7 @@ using namespace std;
 struct Stats {
   long total = 0;
   long bad = 0;
+  long matched = 0;
   map<int, long> status_counts;
   unordered_map<string, long> path_counts;
   unordered_map<string, long> ip_counts;
@@ -28,5 +29,8 @@ void addEntry(Stats& stats, const LogEntry& entry);
 
 // Returns the n items with the highest counts, biggest first.
 vector<pair<string, long>> topItems(const unordered_map<string, long>& counts, int n);
+
+// Prints a text summary of the stats.
+void printSummary(const Stats& stats, const string& file_name, double seconds);
 
 #endif  // LOGLENS_STATS_H_

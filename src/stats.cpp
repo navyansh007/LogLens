@@ -1,10 +1,12 @@
 #include "stats.h"
 
 #include <algorithm>
+#include <cstdio>
 
 using namespace std;
 
 void addEntry(Stats& stats, const LogEntry& entry) {
+  stats.matched++;
   stats.status_counts[entry.status]++;
   stats.path_counts[entry.path]++;
   stats.ip_counts[entry.ip]++;
@@ -24,4 +26,52 @@ vector<pair<string, long>> topItems(const unordered_map<string, long>& counts, i
   partial_sort(items.begin(), items.begin() + n, items.end(), biggerCount);
   items.resize(n);
   return items;
+}
+
+void printSummary(const Stats& stats, const string& file_name, double seconds) {
+  printf("File: %s  (%ld lines, %ld bad, parsed in %.2fs)\n",
+         file_name.c_str(), stats.total, stats.bad, seconds);
+  printf("Matched lines:  %ld\n", stats.matched);
+
+  if (stats.matched == 0) {
+    return;
+  }
+
+  // Group status codes into 2xx, 3xx, 4xx and 5xx.
+  long groups[6] = {0};
+  for (auto& item : stats.status_counts) {
+    int group = item.first / 100;
+    if (group >= 1 && group <= 5) {
+      groups[group] += item.second;
+    }
+  }
+  printf("Status codes:  ");
+  for (int g = 2; g <= 5; g++) {
+    printf(" %dxx %.1f%%  ", g, groups[g] * 100.0 / stats.matched);
+  }
+  printf("\n");
+
+  printf("Top endpoints: ");
+  for (auto& item : topItems(stats.path_counts, 3)) {
+    printf(" %s (%ld) ", item.first.c_str(), item.second);
+  }
+  printf("\n");
+
+  printf("Top IPs:       ");
+  for (auto& item : topItems(stats.ip_counts, 3)) {
+    printf(" %s (%ld) ", item.first.c_str(), item.second);
+  }
+  printf("\n");
+
+  // Find the minute with the most requests.
+  int busiest = 0;
+  long busiest_count = 0;
+  for (auto& item : stats.minute_counts) {
+    if (item.second > busiest_count) {
+      busiest = item.first;
+      busiest_count = item.second;
+    }
+  }
+  printf("Busiest minute: %02d:%02d (%ld requests)\n",
+         busiest / 60, busiest % 60, busiest_count);
 }

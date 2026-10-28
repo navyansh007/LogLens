@@ -1,4 +1,4 @@
-#include <cstdio>
+#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -26,6 +26,8 @@ int main(int argc, char* argv[]) {
     return 1;
   }
 
+  auto start = chrono::steady_clock::now();
+
   Stats stats;
   string line;
   while (getline(file, line)) {
@@ -38,33 +40,9 @@ int main(int argc, char* argv[]) {
     addEntry(stats, *entry);
   }
 
-  cout << "Parsed " << stats.total << " lines, " << stats.bad << " bad lines" << endl;
+  auto end = chrono::steady_clock::now();
+  double seconds = chrono::duration<double>(end - start).count();
 
-  cout << "Status codes:" << endl;
-  for (auto& item : stats.status_counts) {
-    cout << "  " << item.first << ": " << item.second << endl;
-  }
-
-  cout << "Top endpoints:" << endl;
-  for (auto& item : topItems(stats.path_counts, 3)) {
-    cout << "  " << item.first << " (" << item.second << ")" << endl;
-  }
-
-  cout << "Top IPs:" << endl;
-  for (auto& item : topItems(stats.ip_counts, 3)) {
-    cout << "  " << item.first << " (" << item.second << ")" << endl;
-  }
-
-  // Find the minute with the most requests.
-  int busiest = 0;
-  long busiest_count = 0;
-  for (auto& item : stats.minute_counts) {
-    if (item.second > busiest_count) {
-      busiest = item.first;
-      busiest_count = item.second;
-    }
-  }
-  printf("Busiest minute: %02d:%02d (%ld requests)\n",
-         busiest / 60, busiest % 60, busiest_count);
+  printSummary(stats, file_name, seconds);
   return 0;
 }
