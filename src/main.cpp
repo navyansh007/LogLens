@@ -11,7 +11,8 @@ using namespace std;
 
 // Prints how to use the program.
 void printUsage() {
-  cout << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]" << endl;
+  cout << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]"
+       << " [--search TEXT]" << endl;
 }
 
 int main(int argc, char* argv[]) {
@@ -51,6 +52,8 @@ int main(int argc, char* argv[]) {
       } else {
         filter.to_minute = minute;
       }
+    } else if (flag == "--search") {
+      filter.search = value;
     } else {
       cout << "Unknown flag: " << flag << endl;
       printUsage();
@@ -75,7 +78,7 @@ int main(int argc, char* argv[]) {
       stats.bad++;
       continue;
     }
-    if (matches(filter, *entry)) {
+    if (matches(filter, *entry, line)) {
       addEntry(stats, *entry);
     }
   }
