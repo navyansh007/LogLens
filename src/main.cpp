@@ -11,7 +11,7 @@ using namespace std;
 
 // Prints how to use the program.
 void printUsage() {
-  cout << "Usage: loglens <file> [--status CODE]" << endl;
+  cout << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]" << endl;
 }
 
 int main(int argc, char* argv[]) {
@@ -39,6 +39,17 @@ int main(int argc, char* argv[]) {
       if (filter.status == -1) {
         cout << "Bad status code: " << value << endl;
         return 1;
+      }
+    } else if (flag == "--from" || flag == "--to") {
+      int minute = parseTime(value);
+      if (minute == -1) {
+        cout << "Bad time (use HH:MM): " << value << endl;
+        return 1;
+      }
+      if (flag == "--from") {
+        filter.from_minute = minute;
+      } else {
+        filter.to_minute = minute;
       }
     } else {
       cout << "Unknown flag: " << flag << endl;
