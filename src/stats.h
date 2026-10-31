@@ -30,6 +30,9 @@ void addEntry(Stats& stats, const LogEntry& entry);
 // Returns the n items with the highest counts, biggest first.
 vector<pair<string, long>> topItems(const unordered_map<string, long>& counts, int n);
 
+// Turns 1234567 into "1,234,567".
+string formatNumber(long n);
+
 // Prints a text summary of the stats.
 void printSummary(const Stats& stats, const string& file_name, double seconds);
 

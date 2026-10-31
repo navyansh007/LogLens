@@ -28,10 +28,25 @@ vector<pair<string, long>> topItems(const unordered_map<string, long>& counts, i
   return items;
 }
 
+string formatNumber(long n) {
+  string digits = to_string(n < 0 ? -n : n);
+  string result;
+  int count = 0;
+  for (int i = (int)digits.size() - 1; i >= 0; i--) {
+    result.insert(result.begin(), digits[i]);
+    count++;
+    if (count % 3 == 0 && i > 0) {
+      result.insert(result.begin(), ',');
+    }
+  }
+  return n < 0 ? "-" + result : result;
+}
+
 void printSummary(const Stats& stats, const string& file_name, double seconds) {
-  printf("File: %s  (%ld lines, %ld bad, parsed in %.2fs)\n",
-         file_name.c_str(), stats.total, stats.bad, seconds);
-  printf("Matched lines:  %ld\n", stats.matched);
+  printf("File: %s  (%s lines, %s bad, parsed in %.2fs)\n",
+         file_name.c_str(), formatNumber(stats.total).c_str(),
+         formatNumber(stats.bad).c_str(), seconds);
+  printf("Matched lines:  %s\n", formatNumber(stats.matched).c_str());
 
   if (stats.matched == 0) {
     return;
@@ -53,13 +68,13 @@ void printSummary(const Stats& stats, const string& file_name, double seconds) {
 
   printf("Top endpoints: ");
   for (auto& item : topItems(stats.path_counts, 3)) {
-    printf(" %s (%ld) ", item.first.c_str(), item.second);
+    printf(" %s (%s) ", item.first.c_str(), formatNumber(item.second).c_str());
   }
   printf("\n");
 
   printf("Top IPs:       ");
   for (auto& item : topItems(stats.ip_counts, 3)) {
-    printf(" %s (%ld) ", item.first.c_str(), item.second);
+    printf(" %s (%s) ", item.first.c_str(), formatNumber(item.second).c_str());
   }
   printf("\n");
 
@@ -72,6 +87,6 @@ void printSummary(const Stats& stats, const string& file_name, double seconds) {
       busiest_count = item.second;
     }
   }
-  printf("Busiest minute: %02d:%02d (%ld requests)\n",
-         busiest / 60, busiest % 60, busiest_count);
+  printf("Busiest minute: %02d:%02d (%s requests)\n",
+         busiest / 60, busiest % 60, formatNumber(busiest_count).c_str());
 }
