@@ -1,23 +1,11 @@
-// Simple parser tests. Prints PASS/FAIL for each check.
+// Tests for the log line parser.
 
-#include <iostream>
 #include <string>
 
 #include "../src/parser.h"
+#include "check.h"
 
 using namespace std;
-
-int failures = 0;
-
-// Prints the result of one check.
-void check(bool condition, const string& name) {
-  if (condition) {
-    cout << "PASS: " << name << endl;
-  } else {
-    cout << "FAIL: " << name << endl;
-    failures++;
-  }
-}
 
 int main() {
   string good = "192.168.1.5 - - [28/Nov/2026:14:32:01 +0530] \"GET /api/login HTTP/1.1\" 200 512 \"-\" \"Mozilla/5.0\"";
@@ -41,6 +29,5 @@ int main() {
   check(no_bytes.has_value(), "dash bytes line parses");
   check(no_bytes && no_bytes->bytes == 0, "dash bytes is 0");
 
-  cout << (failures == 0 ? "All tests passed" : "Some tests failed") << endl;
-  return failures == 0 ? 0 : 1;
+  return finish();
 }
