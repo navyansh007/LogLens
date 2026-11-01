@@ -14,3 +14,6 @@ add_executable(loglens
 enable_testing()
 add_executable(test_parser tests/test_parser.cpp src/parser.cpp)
 add_test(NAME parser COMMAND test_parser)
+
+add_executable(test_filter tests/test_filter.cpp src/filter.cpp)
+add_test(NAME filter COMMAND test_filter)
