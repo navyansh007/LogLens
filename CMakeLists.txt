@@ -17,3 +17,6 @@ add_test(NAME parser COMMAND test_parser)
 
 add_executable(test_filter tests/test_filter.cpp src/filter.cpp)
 add_test(NAME filter COMMAND test_filter)
+
+add_executable(test_stats tests/test_stats.cpp src/stats.cpp)
+add_test(NAME stats COMMAND test_stats)
