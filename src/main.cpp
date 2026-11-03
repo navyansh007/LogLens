@@ -1,4 +1,5 @@
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -12,7 +13,7 @@ using namespace std;
 // Prints how to use the program.
 void printUsage() {
   cout << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]"
-       << " [--search TEXT]" << endl;
+       << " [--search TEXT] [--top N]" << endl;
 }
 
 int main(int argc, char* argv[]) {
@@ -23,6 +24,7 @@ int main(int argc, char* argv[]) {
 
   string file_name = argv[1];
   Filter filter;
+  int top_n = 3;
 
   // Read the flags. Each flag needs a value after it.
   for (int i = 2; i < argc; i++) {
@@ -54,6 +56,12 @@ int main(int argc, char* argv[]) {
       }
     } else if (flag == "--search") {
       filter.search = value;
+    } else if (flag == "--top") {
+      top_n = atoi(value.c_str());
+      if (top_n < 1 || top_n > 100) {
+        cout << "Bad --top value (use 1 to 100): " << value << endl;
+        return 1;
+      }
     } else {
       cout << "Unknown flag: " << flag << endl;
       printUsage();
@@ -86,6 +94,6 @@ int main(int argc, char* argv[]) {
   auto end = chrono::steady_clock::now();
   double seconds = chrono::duration<double>(end - start).count();
 
-  printSummary(stats, file_name, seconds);
+  printSummary(stats, file_name, seconds, top_n);
   return 0;
 }

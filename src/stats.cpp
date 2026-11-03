@@ -42,7 +42,7 @@ string formatNumber(long n) {
   return n < 0 ? "-" + result : result;
 }
 
-void printSummary(const Stats& stats, const string& file_name, double seconds) {
+void printSummary(const Stats& stats, const string& file_name, double seconds, int top_n) {
   printf("File: %s  (%s lines, %s bad, parsed in %.2fs)\n",
          file_name.c_str(), formatNumber(stats.total).c_str(),
          formatNumber(stats.bad).c_str(), seconds);
@@ -67,13 +67,13 @@ void printSummary(const Stats& stats, const string& file_name, double seconds) {
   printf("\n");
 
   printf("Top endpoints: ");
-  for (auto& item : topItems(stats.path_counts, 3)) {
+  for (auto& item : topItems(stats.path_counts, top_n)) {
     printf(" %s (%s) ", item.first.c_str(), formatNumber(item.second).c_str());
   }
   printf("\n");
 
   printf("Top IPs:       ");
-  for (auto& item : topItems(stats.ip_counts, 3)) {
+  for (auto& item : topItems(stats.ip_counts, top_n)) {
     printf(" %s (%s) ", item.first.c_str(), formatNumber(item.second).c_str());
   }
   printf("\n");

@@ -34,6 +34,7 @@ vector<pair<string, long>> topItems(const unordered_map<string, long>& counts, i
 string formatNumber(long n);
 
 // Prints a text summary of the stats.
-void printSummary(const Stats& stats, const string& file_name, double seconds);
+// top_n is how many endpoints and IPs to show.
+void printSummary(const Stats& stats, const string& file_name, double seconds, int top_n);
 
 #endif  // LOGLENS_STATS_H_
