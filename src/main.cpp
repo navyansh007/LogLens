@@ -16,7 +16,29 @@ void printUsage() {
        << " [--search TEXT] [--top N]" << endl;
 }
 
+// Prints the usage line plus a short explanation of every flag.
+void printHelp() {
+  printUsage();
+  cout << endl;
+  cout << "Reads an Nginx/Apache access log and prints a stats summary." << endl;
+  cout << endl;
+  cout << "  --status CODE   only lines with this status code, like 500" << endl;
+  cout << "  --from HH:MM    only lines at or after this time" << endl;
+  cout << "  --to HH:MM      only lines at or before this time" << endl;
+  cout << "  --search TEXT   only lines that contain TEXT" << endl;
+  cout << "  --top N         how many endpoints and IPs to show (default 3)" << endl;
+  cout << "  -h, --help      show this help" << endl;
+}
+
 int main(int argc, char* argv[]) {
+  for (int i = 1; i < argc; i++) {
+    string arg = argv[i];
+    if (arg == "-h" || arg == "--help") {
+      printHelp();
+      return 0;
+    }
+  }
+
   if (argc < 2) {
     printUsage();
     return 1;
