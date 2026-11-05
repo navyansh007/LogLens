@@ -11,8 +11,8 @@
 using namespace std;
 
 // Prints how to use the program.
-void printUsage() {
-  cout << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]"
+void printUsage(ostream& out = cout) {
+  out << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]"
        << " [--search TEXT] [--top N]" << endl;
 }
 
@@ -40,7 +40,7 @@ int main(int argc, char* argv[]) {
   }
 
   if (argc < 2) {
-    printUsage();
+    printUsage(cerr);
     return 1;
   }
 
@@ -52,8 +52,8 @@ int main(int argc, char* argv[]) {
   for (int i = 2; i < argc; i++) {
     string flag = argv[i];
     if (i + 1 >= argc) {
-      cout << "Missing value for " << flag << endl;
-      printUsage();
+      cerr << "Missing value for " << flag << endl;
+      printUsage(cerr);
       return 1;
     }
     string value = argv[i + 1];
@@ -62,13 +62,13 @@ int main(int argc, char* argv[]) {
     if (flag == "--status") {
       filter.status = parseStatus(value);
       if (filter.status == -1) {
-        cout << "Bad status code: " << value << endl;
+        cerr << "Bad status code: " << value << endl;
         return 1;
       }
     } else if (flag == "--from" || flag == "--to") {
       int minute = parseTime(value);
       if (minute == -1) {
-        cout << "Bad time (use HH:MM): " << value << endl;
+        cerr << "Bad time (use HH:MM): " << value << endl;
         return 1;
       }
       if (flag == "--from") {
@@ -81,19 +81,19 @@ int main(int argc, char* argv[]) {
     } else if (flag == "--top") {
       top_n = atoi(value.c_str());
       if (top_n < 1 || top_n > 100) {
-        cout << "Bad --top value (use 1 to 100): " << value << endl;
+        cerr << "Bad --top value (use 1 to 100): " << value << endl;
         return 1;
       }
     } else {
-      cout << "Unknown flag: " << flag << endl;
-      printUsage();
+      cerr << "Unknown flag: " << flag << endl;
+      printUsage(cerr);
       return 1;
     }
   }
 
   ifstream file(file_name);
   if (!file.is_open()) {
-    cout << "Could not open file: " << file_name << endl;
+    cerr << "Could not open file: " << file_name << endl;
     return 1;
   }
 
