@@ -91,6 +91,12 @@ int main(int argc, char* argv[]) {
     }
   }
 
+  if (filter.from_minute != -1 && filter.to_minute != -1 &&
+      filter.from_minute > filter.to_minute) {
+    cerr << "--from must not be later than --to" << endl;
+    return 1;
+  }
+
   ifstream file(file_name);
   if (!file.is_open()) {
     cerr << "Could not open file: " << file_name << endl;
