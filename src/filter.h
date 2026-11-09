@@ -4,6 +4,7 @@
 #define LOGLENS_FILTER_H_
 
 #include <string>
+#include <string_view>
 
 #include "parser.h"
 
@@ -24,6 +25,6 @@ int parseStatus(const string& text);
 int parseTime(const string& text);
 
 // Returns true if the entry passes every filter that is set.
-bool matches(const Filter& filter, const LogEntry& entry, const string& line);
+bool matches(const Filter& filter, const LogEntry& entry, string_view line);
 
 #endif  // LOGLENS_FILTER_H_

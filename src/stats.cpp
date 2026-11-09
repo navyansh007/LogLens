@@ -8,8 +8,8 @@ using namespace std;
 void addEntry(Stats& stats, const LogEntry& entry) {
   stats.matched++;
   stats.status_counts[entry.status]++;
-  stats.path_counts[entry.path]++;
-  stats.ip_counts[entry.ip]++;
+  stats.path_counts[string(entry.path)]++;
+  stats.ip_counts[string(entry.ip)]++;
   stats.minute_counts[entry.hour * 60 + entry.minute]++;
 }
 

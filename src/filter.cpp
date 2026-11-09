@@ -34,7 +34,7 @@ int parseTime(const string& text) {
   return hour * 60 + minute;
 }
 
-bool matches(const Filter& filter, const LogEntry& entry, const string& line) {
+bool matches(const Filter& filter, const LogEntry& entry, string_view line) {
   if (filter.status != -1 && entry.status != filter.status) {
     return false;
   }
@@ -47,7 +47,7 @@ bool matches(const Filter& filter, const LogEntry& entry, const string& line) {
     return false;
   }
 
-  if (!filter.search.empty() && line.find(filter.search) == string::npos) {
+  if (!filter.search.empty() && line.find(filter.search) == string_view::npos) {
     return false;
   }
   return true;
