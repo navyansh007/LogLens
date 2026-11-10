@@ -1,11 +1,11 @@
 #include <chrono>
 #include <cstdlib>
-#include <fstream>
 #include <iostream>
 #include <string>
 
 #include "filter.h"
 #include "parser.h"
+#include "reader.h"
 #include "stats.h"
 
 using namespace std;
@@ -97,8 +97,8 @@ int main(int argc, char* argv[]) {
     return 1;
   }
 
-  ifstream file(file_name);
-  if (!file.is_open()) {
+  LineReader reader(1024 * 1024);
+  if (!reader.open(file_name)) {
     cerr << "Could not open file: " << file_name << endl;
     return 1;
   }
@@ -106,8 +106,8 @@ int main(int argc, char* argv[]) {
   auto start = chrono::steady_clock::now();
 
   Stats stats;
-  string line;
-  while (getline(file, line)) {
+  string_view line;
+  while (reader.nextLine(line)) {
     stats.total++;
     auto entry = parseLine(line);
     if (!entry) {

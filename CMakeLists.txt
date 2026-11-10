@@ -13,6 +13,7 @@ add_executable(loglens
   src/main.cpp
   src/filter.cpp
   src/parser.cpp
+  src/reader.cpp
   src/stats.cpp
 )
 
