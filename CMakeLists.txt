@@ -26,3 +26,6 @@ add_test(NAME filter COMMAND test_filter)
 
 add_executable(test_stats tests/test_stats.cpp src/stats.cpp)
 add_test(NAME stats COMMAND test_stats)
+
+add_executable(test_reader tests/test_reader.cpp src/reader.cpp)
+add_test(NAME reader COMMAND test_reader)
