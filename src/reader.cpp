@@ -1,5 +1,7 @@
 #include "reader.h"
 
+#include <cstring>
+
 using namespace std;
 
 LineReader::LineReader(size_t buffer_size) {
@@ -24,24 +26,29 @@ bool LineReader::nextLine(string_view& line) {
   }
 
   while (true) {
-    for (size_t i = pos; i < end; i++) {
-      if (buffer[i] == '\n') {
-        if (leftover.empty()) {
-          line = string_view(&buffer[pos], i - pos);
-        } else {
-          // The line started in the last chunk.
-          leftover.append(&buffer[pos], i - pos);
-          line = leftover;
-          clear_leftover = true;
-        }
-        pos = i + 1;
-        return true;
+    char* start = buffer.data() + pos;
+    char* newline = nullptr;
+    if (pos < end) {
+      newline = (char*)memchr(start, '\n', end - pos);
+    }
+
+    if (newline != nullptr) {
+      size_t length = newline - start;
+      if (leftover.empty()) {
+        line = string_view(start, length);
+      } else {
+        // The line started in the last chunk.
+        leftover.append(start, length);
+        line = leftover;
+        clear_leftover = true;
       }
+      pos += length + 1;
+      return true;
     }
 
     // No newline left, save the rest for the next chunk.
     if (pos < end) {
-      leftover.append(&buffer[pos], end - pos);
+      leftover.append(start, end - pos);
     }
     pos = 0;
     end = 0;
