@@ -7,10 +7,15 @@ using namespace std;
 
 void addEntry(Stats& stats, const LogEntry& entry) {
   stats.matched++;
-  stats.status_counts[entry.status]++;
+  if (entry.status >= 0 && entry.status < 600) {
+    stats.status_counts[entry.status]++;
+  }
   stats.path_counts[string(entry.path)]++;
   stats.ip_counts[string(entry.ip)]++;
-  stats.minute_counts[entry.hour * 60 + entry.minute]++;
+  int minute = entry.hour * 60 + entry.minute;
+  if (minute >= 0 && minute < 24 * 60) {
+    stats.minute_counts[minute]++;
+  }
 }
 
 // Used to sort pairs by count, biggest first.
@@ -54,11 +59,8 @@ void printSummary(const Stats& stats, const string& file_name, double seconds, i
 
   // Group status codes into 2xx, 3xx, 4xx and 5xx.
   long groups[6] = {0};
-  for (auto& item : stats.status_counts) {
-    int group = item.first / 100;
-    if (group >= 1 && group <= 5) {
-      groups[group] += item.second;
-    }
+  for (int code = 100; code < 600; code++) {
+    groups[code / 100] += stats.status_counts[code];
   }
   printf("Status codes:  ");
   for (int g = 2; g <= 5; g++) {
@@ -81,10 +83,10 @@ void printSummary(const Stats& stats, const string& file_name, double seconds, i
   // Find the minute with the most requests.
   int busiest = 0;
   long busiest_count = 0;
-  for (auto& item : stats.minute_counts) {
-    if (item.second > busiest_count) {
-      busiest = item.first;
-      busiest_count = item.second;
+  for (int m = 0; m < 24 * 60; m++) {
+    if (stats.minute_counts[m] > busiest_count) {
+      busiest = m;
+      busiest_count = stats.minute_counts[m];
     }
   }
   printf("Busiest minute: %02d:%02d (%s requests)\n",

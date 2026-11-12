@@ -3,7 +3,6 @@
 #ifndef LOGLENS_STATS_H_
 #define LOGLENS_STATS_H_
 
-#include <map>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -18,10 +17,10 @@ struct Stats {
   long total = 0;
   long bad = 0;
   long matched = 0;
-  map<int, long> status_counts;
+  long status_counts[600] = {0};  // Index is the status code.
   unordered_map<string, long> path_counts;
   unordered_map<string, long> ip_counts;
-  map<int, long> minute_counts;  // Key is hour * 60 + minute.
+  long minute_counts[24 * 60] = {0};  // Index is hour * 60 + minute.
 };
 
 // Adds one entry to the counters.
