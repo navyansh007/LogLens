@@ -39,6 +39,22 @@ Busiest minute: 10:00 (42 requests)
 python3 scripts/generate_logs.py --lines 10000 > access.log
 ```
 
+## Speed
+
+10 million lines (961 MB), Apple M2, Release build, file already in the page cache.
+
+| Version | `--status 500` | `--top 10` |
+|---|---|---|
+| `getline` + `std::string` | 2.02 s | 2.41 s |
+| `string_view` parser | 1.71 s | 1.65 s |
+| 1 MB chunks + arrays | 1.18 s | 1.60 s |
+| `memchr` for newlines | 0.91 s | 1.38 s |
+
+```bash
+python3 scripts/generate_logs.py --lines 10000000 --seed 1 > big.log
+scripts/bench.sh big.log
+```
+
 ## Tests
 
 ```bash
