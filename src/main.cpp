@@ -2,18 +2,20 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include "filter.h"
 #include "parser.h"
 #include "reader.h"
 #include "stats.h"
+#include "ui.h"
 
 using namespace std;
 
 // Prints how to use the program.
 void printUsage(ostream& out = cout) {
   out << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]"
-       << " [--search TEXT] [--top N]" << endl;
+       << " [--search TEXT] [--top N] [--ui]" << endl;
 }
 
 // Prints the usage line plus a short explanation of every flag.
@@ -27,6 +29,7 @@ void printHelp() {
   cout << "  --to HH:MM      only lines at or before this time" << endl;
   cout << "  --search TEXT   only lines that contain TEXT" << endl;
   cout << "  --top N         how many endpoints and IPs to show (default 3)" << endl;
+  cout << "  --ui            open the terminal dashboard" << endl;
   cout << "  -h, --help      show this help" << endl;
 }
 
@@ -47,10 +50,15 @@ int main(int argc, char* argv[]) {
   string file_name = argv[1];
   Filter filter;
   int top_n = 3;
+  bool ui = false;
 
   // Read the flags. Each flag needs a value after it.
   for (int i = 2; i < argc; i++) {
     string flag = argv[i];
+    if (flag == "--ui") {
+      ui = true;
+      continue;
+    }
     if (i + 1 >= argc) {
       cerr << "Missing value for " << flag << endl;
       printUsage(cerr);
@@ -106,6 +114,7 @@ int main(int argc, char* argv[]) {
   auto start = chrono::steady_clock::now();
 
   Stats stats;
+  vector<string> ui_lines;
   string_view line;
   while (reader.nextLine(line)) {
     stats.total++;
@@ -116,11 +125,19 @@ int main(int argc, char* argv[]) {
     }
     if (matches(filter, *entry, line)) {
       addEntry(stats, *entry);
+      if (ui) {
+        ui_lines.push_back(string(line));
+      }
     }
   }
 
   auto end = chrono::steady_clock::now();
   double seconds = chrono::duration<double>(end - start).count();
+
+  if (ui) {
+    runUi(file_name, ui_lines);
+    return 0;
+  }
 
   printSummary(stats, file_name, seconds, top_n);
   return 0;

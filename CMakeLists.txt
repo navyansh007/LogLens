@@ -25,6 +25,7 @@ add_executable(loglens
   src/parser.cpp
   src/reader.cpp
   src/stats.cpp
+  src/ui.cpp
 )
 target_link_libraries(loglens PRIVATE ftxui::component)
 
