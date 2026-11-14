@@ -9,6 +9,16 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+include(FetchContent)
+set(FTXUI_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(FTXUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(FTXUI_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(ftxui
+  GIT_REPOSITORY https://github.com/ArthurSonzogni/FTXUI
+  GIT_TAG v5.0.0
+)
+FetchContent_MakeAvailable(ftxui)
+
 add_executable(loglens
   src/main.cpp
   src/filter.cpp
@@ -16,6 +26,7 @@ add_executable(loglens
   src/reader.cpp
   src/stats.cpp
 )
+target_link_libraries(loglens PRIVATE ftxui::component)
 
 enable_testing()
 add_executable(test_parser tests/test_parser.cpp src/parser.cpp)
