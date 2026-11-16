@@ -49,6 +49,23 @@ Element statusPanel(const Stats& stats) {
   return window(text(" Status codes "), vbox(rows));
 }
 
+Element topPanel(const string& title, const unordered_map<string, long>& counts) {
+  Elements names;
+  Elements numbers;
+  for (auto& item : topItems(counts, 10)) {
+    names.push_back(text(item.first));
+    numbers.push_back(text(formatNumber(item.second)));
+  }
+  if (names.empty()) {
+    names.push_back(text("nothing to show") | dim);
+  }
+  return window(text(" " + title + " "), hbox({
+                                             vbox(names) | flex,
+                                             text("  "),
+                                             vbox(numbers) | align_right,
+                                         }));
+}
+
 void runUi(const string& file_name, const vector<string>& lines) {
   auto screen = ScreenInteractive::Fullscreen();
   Stats stats = countLines(lines);
@@ -59,6 +76,10 @@ void runUi(const string& file_name, const vector<string>& lines) {
                text(title) | bold,
                separator(),
                statusPanel(stats),
+               hbox({
+                   topPanel("Top endpoints", stats.path_counts) | flex,
+                   topPanel("Top IPs", stats.ip_counts) | flex,
+               }),
                filler(),
                text("q: quit") | dim,
            }) |
