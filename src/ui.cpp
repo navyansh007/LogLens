@@ -52,7 +52,7 @@ Element statusPanel(const Stats& stats) {
 Element topPanel(const string& title, const unordered_map<string, long>& counts) {
   Elements names;
   Elements numbers;
-  for (auto& item : topItems(counts, 10)) {
+  for (auto& item : topItems(counts, 5)) {
     names.push_back(text(item.first));
     numbers.push_back(text(formatNumber(item.second)));
   }
@@ -116,7 +116,7 @@ Element minutePanel(const Stats& stats) {
   };
 
   return window(text(" Requests per minute "), vbox({
-                                                   graph(plot) | color(Color::Cyan) | size(HEIGHT, EQUAL, 8),
+                                                   graph(plot) | color(Color::Cyan) | size(HEIGHT, EQUAL, 4),
                                                    hbox({
                                                        text(minuteText(first)) | dim,
                                                        filler(),
@@ -125,23 +125,40 @@ Element minutePanel(const Stats& stats) {
                                                }));
 }
 
+Element linesPanel(const vector<string>& lines, int scroll) {
+  Elements rows;
+  for (int i = scroll; i < (int)lines.size() && i < scroll + 100; i++) {
+    rows.push_back(text(lines[i]));
+  }
+  if (rows.empty()) {
+    rows.push_back(text("no matching lines") | dim);
+  }
+
+  string title = " Lines " + formatNumber(lines.empty() ? 0 : scroll + 1) + " of " +
+                 formatNumber(lines.size()) + " ";
+  return window(text(title), vbox(rows) | flex);
+}
+
 void runUi(const string& file_name, const vector<string>& lines) {
   auto screen = ScreenInteractive::Fullscreen();
   Stats stats = countLines(lines);
+  int scroll = 0;
 
   auto root = Renderer([&] {
     string title = "LogLens - " + file_name + " (" + formatNumber(lines.size()) + " lines)";
     return vbox({
                text(title) | bold,
                separator(),
-               statusPanel(stats),
+               hbox({
+                   statusPanel(stats) | flex,
+                   minutePanel(stats) | flex,
+               }),
                hbox({
                    topPanel("Top endpoints", stats.path_counts) | flex,
                    topPanel("Top IPs", stats.ip_counts) | flex,
                }),
-               minutePanel(stats),
-               filler(),
-               text("q: quit") | dim,
+               linesPanel(lines, scroll) | flex,
+               text("up/down/pgup/pgdn: scroll   q: quit") | dim,
            }) |
            border;
   });
@@ -151,7 +168,31 @@ void runUi(const string& file_name, const vector<string>& lines) {
       screen.Exit();
       return true;
     }
-    return false;
+
+    int last = (int)lines.size() - 1;
+    if (event == Event::ArrowDown) {
+      scroll++;
+    } else if (event == Event::ArrowUp) {
+      scroll--;
+    } else if (event == Event::PageDown) {
+      scroll += 20;
+    } else if (event == Event::PageUp) {
+      scroll -= 20;
+    } else if (event == Event::Home) {
+      scroll = 0;
+    } else if (event == Event::End) {
+      scroll = last;
+    } else {
+      return false;
+    }
+
+    if (scroll > last) {
+      scroll = last;
+    }
+    if (scroll < 0) {
+      scroll = 0;
+    }
+    return true;
   });
 
   screen.Loop(root);
