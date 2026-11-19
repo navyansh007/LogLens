@@ -12,11 +12,11 @@
 using namespace std;
 using namespace ftxui;
 
-Stats countLines(const vector<string>& lines) {
+Stats countLines(const vector<string>& lines, const vector<int>& shown) {
   Stats stats;
-  for (const string& line : lines) {
+  for (int index : shown) {
     stats.total++;
-    auto entry = parseLine(line);
+    auto entry = parseLine(lines[index]);
     if (entry) {
       addEntry(stats, *entry);
     }
@@ -125,29 +125,63 @@ Element minutePanel(const Stats& stats) {
                                                }));
 }
 
-Element linesPanel(const vector<string>& lines, int scroll) {
+Element linesPanel(const vector<string>& lines, const vector<int>& shown, int scroll) {
   Elements rows;
-  for (int i = scroll; i < (int)lines.size() && i < scroll + 100; i++) {
-    rows.push_back(text(lines[i]));
+  for (int i = scroll; i < (int)shown.size() && i < scroll + 100; i++) {
+    rows.push_back(text(lines[shown[i]]));
   }
   if (rows.empty()) {
     rows.push_back(text("no matching lines") | dim);
   }
 
-  string title = " Lines " + formatNumber(lines.empty() ? 0 : scroll + 1) + " of " +
-                 formatNumber(lines.size()) + " ";
+  string title = " Lines " + formatNumber(shown.empty() ? 0 : scroll + 1) + " of " +
+                 formatNumber(shown.size()) + " ";
   return window(text(title), vbox(rows) | flex);
 }
 
 void runUi(const string& file_name, const vector<string>& lines) {
   auto screen = ScreenInteractive::Fullscreen();
-  Stats stats = countLines(lines);
+
+  vector<int> shown;
+  for (int i = 0; i < (int)lines.size(); i++) {
+    shown.push_back(i);
+  }
+  Stats stats = countLines(lines, shown);
   int scroll = 0;
 
-  auto root = Renderer([&] {
+  string search;
+  string last_search;
+  bool searching = false;
+  auto input = Input(&search, "press / to search");
+
+  auto root = Renderer(input, [&] {
+    if (search != last_search) {
+      shown.clear();
+      for (int i = 0; i < (int)lines.size(); i++) {
+        if (lines[i].find(search) != string::npos) {
+          shown.push_back(i);
+        }
+      }
+      stats = countLines(lines, shown);
+      scroll = 0;
+      last_search = search;
+    }
+
+    Element search_box = hbox({text(" Search: "), input->Render() | flex});
+    if (searching) {
+      search_box = search_box | color(Color::Yellow);
+    }
+
+    string help = "/: search   up/down/pgup/pgdn: scroll   q: quit";
+    if (searching) {
+      help = "type to filter   enter/esc: done";
+    }
+
     string title = "LogLens - " + file_name + " (" + formatNumber(lines.size()) + " lines)";
     return vbox({
                text(title) | bold,
+               separator(),
+               search_box,
                separator(),
                hbox({
                    statusPanel(stats) | flex,
@@ -157,19 +191,31 @@ void runUi(const string& file_name, const vector<string>& lines) {
                    topPanel("Top endpoints", stats.path_counts) | flex,
                    topPanel("Top IPs", stats.ip_counts) | flex,
                }),
-               linesPanel(lines, scroll) | flex,
-               text("up/down/pgup/pgdn: scroll   q: quit") | dim,
+               linesPanel(lines, shown, scroll) | flex,
+               text(help) | dim,
            }) |
            border;
   });
 
   root |= CatchEvent([&](Event event) {
+    if (searching) {
+      if (event == Event::Return || event == Event::Escape) {
+        searching = false;
+        return true;
+      }
+      return false;
+    }
+
     if (event == Event::Character('q')) {
       screen.Exit();
       return true;
     }
+    if (event == Event::Character('/')) {
+      searching = true;
+      return true;
+    }
 
-    int last = (int)lines.size() - 1;
+    int last = (int)shown.size() - 1;
     if (event == Event::ArrowDown) {
       scroll++;
     } else if (event == Event::ArrowUp) {
@@ -183,7 +229,8 @@ void runUi(const string& file_name, const vector<string>& lines) {
     } else if (event == Event::End) {
       scroll = last;
     } else {
-      return false;
+      // Don't let other keys reach the search box.
+      return !event.is_mouse();
     }
 
     if (scroll > last) {
