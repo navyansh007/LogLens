@@ -39,6 +39,22 @@ Busiest minute: 10:00 (42 requests)
 python3 scripts/generate_logs.py --lines 10000 > access.log
 ```
 
+## Dashboard
+
+```bash
+./build/loglens access.log --ui
+./build/loglens access.log --status 500 --ui   # filters work here too
+```
+
+| Key | What it does |
+|---|---|
+| `/` | search, the stats update while you type |
+| `Enter` / `Esc` | stop typing in the search box |
+| `↑` `↓` `PgUp` `PgDn` `Home` `End` | scroll the lines |
+| `q` | quit |
+
+The dashboard keeps the matching lines in memory, so it is best for files up to a few million lines.
+
 ## Speed
 
 10 million lines (961 MB), Apple M2, Release build, file already in the page cache.
