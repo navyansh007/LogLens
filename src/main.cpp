@@ -12,6 +12,8 @@
 
 using namespace std;
 
+const string VERSION = "1.0.0";
+
 // Prints how to use the program.
 void printUsage(ostream& out = cout) {
   out << "Usage: loglens <file> [--status CODE] [--from HH:MM] [--to HH:MM]"
@@ -30,6 +32,7 @@ void printHelp() {
   cout << "  --search TEXT   only lines that contain TEXT" << endl;
   cout << "  --top N         how many endpoints and IPs to show (default 3)" << endl;
   cout << "  --ui            open the terminal dashboard" << endl;
+  cout << "  -v, --version   show the version" << endl;
   cout << "  -h, --help      show this help" << endl;
 }
 
@@ -38,6 +41,10 @@ int main(int argc, char* argv[]) {
     string arg = argv[i];
     if (arg == "-h" || arg == "--help") {
       printHelp();
+      return 0;
+    }
+    if (arg == "-v" || arg == "--version") {
+      cout << "loglens " << VERSION << endl;
       return 0;
     }
   }
