@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+          cmake --build build -j 4
+
+      - name: Test
+        run: cd build && ctest --output-on-failure
+
+      - name: Package
+        run: |
+          strip build/loglens
+          tar -czf loglens-${{ github.ref_name }}-linux-x86_64.tar.gz -C build loglens
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: loglens-${{ github.ref_name }}-linux-x86_64.tar.gz
