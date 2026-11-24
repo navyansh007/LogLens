@@ -1,49 +1,78 @@
 # LogLens
 
-A small command-line tool that reads Nginx/Apache access logs and prints stats.
+A fast command-line tool for Nginx/Apache access logs. It reads big log files, filters them by status code, time or text, and prints a stats summary or opens a terminal dashboard.
 
-## Build
+```
+$ loglens access.log
+File: access.log  (10,000 lines, 3 bad, parsed in 0.00s)
+Matched lines:  9,997
+Status codes:   2xx 90.1%   3xx 1.9%   4xx 4.1%   5xx 3.9%
+Top endpoints:  /home (1,298)  /api/search (1,274)  /api/login (1,272)
+Top IPs:        10.0.0.15 (1,281)  45.33.12.9 (1,276)  198.51.100.23 (1,271)
+Busiest minute: 12:37 (150 requests)
+```
+
+## Features
+
+- Reads the "combined" access log format used by Nginx and Apache
+- Filters by status code, time range and text
+- Shows status code groups, top endpoints, top IPs and the busiest minute
+- Terminal dashboard with live search
+- Broken lines are skipped and counted instead of crashing
+- Parses about 1 GB in around a second
+
+## Install
+
+### Download
+
+Get `loglens-<version>-linux-x86_64.tar.gz` from the Releases page, then:
 
 ```bash
+tar -xzf loglens-*-linux-x86_64.tar.gz
+./loglens --help
+```
+
+### Build from source
+
+You need a C++17 compiler, CMake 3.14+ and git (CMake downloads FTXUI for the dashboard).
+
+```bash
+git clone <repo url>
+cd loglens
 cmake -B build
 cmake --build build
+./build/loglens --help
 ```
 
 ## Usage
 
 ```bash
-./build/loglens access.log                          # stats summary
-./build/loglens access.log --status 500             # only status 500
-./build/loglens access.log --from 10:00 --to 11:00  # time range
-./build/loglens access.log --search "login"         # lines containing "login"
-./build/loglens access.log --top 10                 # show the top 10 endpoints and IPs
-./build/loglens --help                              # list every option
+loglens access.log                          # stats summary
+loglens access.log --status 500             # only status 500
+loglens access.log --from 10:00 --to 11:00  # time range
+loglens access.log --search "login"         # lines containing "login"
+loglens access.log --top 10                 # show the top 10 endpoints and IPs
+loglens access.log --ui                     # open the dashboard
 ```
 
 Filters can be combined, for example `--status 500 --from 10:00 --to 11:00`.
 
-Example output:
-
-```
-File: access.log  (10,000 lines, 3 bad, parsed in 0.01s)
-Matched lines:  9,997
-Status codes:   2xx 89.9%   3xx 2.0%   4xx 4.1%   5xx 3.9%
-Top endpoints:  /api/search (1,295)  /home (1,278)  /static/app.js (1,260)
-Top IPs:        45.33.12.9 (1,303)  10.0.0.15 (1,289)  172.16.0.20 (1,262)
-Busiest minute: 10:00 (42 requests)
-```
-
-## Test data
-
-```bash
-python3 scripts/generate_logs.py --lines 10000 > access.log
-```
+| Option | What it does |
+|---|---|
+| `--status CODE` | only lines with this status code |
+| `--from HH:MM` | only lines at or after this time |
+| `--to HH:MM` | only lines at or before this time |
+| `--search TEXT` | only lines that contain TEXT |
+| `--top N` | how many endpoints and IPs to show (default 3) |
+| `--ui` | open the terminal dashboard |
+| `-v`, `--version` | show the version |
+| `-h`, `--help` | show help |
 
 ## Dashboard
 
 ```bash
-./build/loglens access.log --ui
-./build/loglens access.log --status 500 --ui   # filters work here too
+loglens access.log --ui
+loglens access.log --status 500 --ui   # filters work here too
 ```
 
 | Key | What it does |
@@ -54,6 +83,15 @@ python3 scripts/generate_logs.py --lines 10000 > access.log
 | `q` | quit |
 
 The dashboard keeps the matching lines in memory, so it is best for files up to a few million lines.
+
+## Test data
+
+`scripts/generate_logs.py` makes fake logs with a few broken lines mixed in.
+
+```bash
+python3 scripts/generate_logs.py --lines 10000 > access.log
+python3 scripts/generate_logs.py --lines 10000000 --seed 1 > big.log   # about 1 GB
+```
 
 ## Speed
 
@@ -66,13 +104,21 @@ The dashboard keeps the matching lines in memory, so it is best for files up to 
 | 1 MB chunks + arrays | 1.18 s | 1.60 s |
 | `memchr` for newlines | 0.91 s | 1.38 s |
 
-```bash
-python3 scripts/generate_logs.py --lines 10000000 --seed 1 > big.log
-scripts/bench.sh big.log
-```
-
 ## Tests
 
 ```bash
-cd build && ctest
+cd build && ctest --output-on-failure
+```
+
+## Project layout
+
+```
+src/main.cpp      command-line flags
+src/parser.cpp    turns a line into a LogEntry
+src/reader.cpp    reads the file in 1 MB chunks
+src/filter.cpp    status, time and text filters
+src/stats.cpp     counters, top items and the summary
+src/ui.cpp        FTXUI dashboard
+tests/            unit tests
+scripts/          log generator and benchmark
 ```
