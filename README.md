@@ -104,6 +104,22 @@ python3 scripts/generate_logs.py --lines 10000000 --seed 1 > big.log   # about 1
 | 1 MB chunks + arrays | 1.18 s | 1.60 s |
 | `memchr` for newlines | 0.91 s | 1.38 s |
 
+### Compared with awk
+
+Same 10 million line file, timed with `scripts/bench.sh` (macOS awk).
+
+| Task | LogLens | awk |
+|---|---|---|
+| Count 500 errors | 1.0 s | 22.8 s |
+| Top 10 IPs | 1.4 s | 27.8 s |
+
+The awk commands are `awk '$9 == 500' big.log | wc -l` and `awk '{print $1}' big.log | sort | uniq -c | sort -rn | head -10`.
+
+```bash
+python3 scripts/generate_logs.py --lines 10000000 --seed 1 > big.log
+scripts/bench.sh big.log
+```
+
 ## Tests
 
 ```bash
