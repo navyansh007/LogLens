@@ -138,3 +138,7 @@ src/ui.cpp        FTXUI dashboard
 tests/            unit tests
 scripts/          log generator and benchmark
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
