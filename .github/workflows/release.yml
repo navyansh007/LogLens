@@ -8,14 +8,27 @@ permissions:
   contents: write
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+          - os: macos-latest
+            target: macos-arm64
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build
         run: |
-          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+          FLAGS=""
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            FLAGS="-static-libstdc++ -static-libgcc"
+          fi
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="$FLAGS"
           cmake --build build -j 4
 
       - name: Test
@@ -24,9 +37,27 @@ jobs:
       - name: Package
         run: |
           strip build/loglens
-          tar -czf loglens-${{ github.ref_name }}-linux-x86_64.tar.gz -C build loglens
+          tar -czf loglens-${{ matrix.target }}.tar.gz -C build loglens
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loglens-${{ matrix.target }}
+          path: loglens-${{ matrix.target }}.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Checksums
+        run: sha256sum loglens-*.tar.gz > sha256sums.txt
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: loglens-${{ github.ref_name }}-linux-x86_64.tar.gz
+          files: |
+            loglens-*.tar.gz
+            sha256sums.txt
