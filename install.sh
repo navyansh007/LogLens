@@ -48,6 +48,12 @@ fi
 
 tar -xzf "$tmp/loglens.tar.gz" -C "$tmp"
 
+if ! "$tmp/loglens" --version > /dev/null 2>&1; then
+  echo "The downloaded binary does not run on this system."
+  echo "Build it from source: https://github.com/$REPO#build-from-source"
+  exit 1
+fi
+
 if [ -n "$INSTALL_DIR" ]; then
   dir="$INSTALL_DIR"
 elif [ -w /usr/local/bin ]; then
