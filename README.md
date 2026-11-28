@@ -29,12 +29,26 @@ Full demo video: [docs/demo.mp4](docs/demo.mp4). Every terminal shot in it was r
 
 ## Install
 
-### Download
+### One line install
 
-Get `loglens-<version>-linux-x86_64.tar.gz` from the [Releases page](https://github.com/navyansh007/LogLens/releases), then:
+Linux (x86_64, arm64) and macOS (Apple Silicon):
 
 ```bash
-tar -xzf loglens-*-linux-x86_64.tar.gz
+curl -fsSL https://raw.githubusercontent.com/navyansh007/LogLens/main/install.sh | sh
+```
+
+It downloads the latest release for your system, checks its checksum and puts `loglens` in `/usr/local/bin`. Set `INSTALL_DIR` to put it somewhere else:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/navyansh007/LogLens/main/install.sh | INSTALL_DIR=~/.local/bin sh
+```
+
+### Download
+
+Prebuilt binaries are on the [Releases page](https://github.com/navyansh007/LogLens/releases):
+
+```bash
+tar -xzf loglens-linux-x86_64.tar.gz
 ./loglens --help
 ```
 
