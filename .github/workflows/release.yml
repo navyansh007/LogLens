@@ -22,22 +22,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Build
+      # Fully static build on Alpine, so it runs on any Linux.
+      - name: Build and test (Linux)
+        if: runner.os == 'Linux'
         run: |
-          FLAGS=""
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            FLAGS="-static-libstdc++ -static-libgcc"
-          fi
-          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="$FLAGS"
-          cmake --build build -j 4
+          docker run --rm -v "$PWD":/src -w /src alpine:3.20 sh -c '
+            set -e
+            apk add --no-cache build-base cmake git linux-headers
+            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-static"
+            cmake --build build -j 4
+            cd build && ctest --output-on-failure
+            strip loglens'
 
-      - name: Test
-        run: cd build && ctest --output-on-failure
+      - name: Build and test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j 4
+          cd build && ctest --output-on-failure
+          strip loglens
 
       - name: Package
-        run: |
-          strip build/loglens
-          tar -czf loglens-${{ matrix.target }}.tar.gz -C build loglens
+        run: tar -czf loglens-${{ matrix.target }}.tar.gz -C build loglens
 
       - uses: actions/upload-artifact@v4
         with:
