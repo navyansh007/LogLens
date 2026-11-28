@@ -67,7 +67,7 @@ Element topPanel(const string& title, const unordered_map<string, long>& counts)
 }
 
 string minuteText(int minute) {
-  char buffer[8];
+  char buffer[16];
   snprintf(buffer, sizeof(buffer), "%02d:%02d", minute / 60, minute % 60);
   return buffer;
 }
