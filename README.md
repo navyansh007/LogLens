@@ -25,7 +25,7 @@ Busiest minute: 12:37 (150 requests)
 
 ### Download
 
-Get `loglens-<version>-linux-x86_64.tar.gz` from the Releases page, then:
+Get `loglens-<version>-linux-x86_64.tar.gz` from the [Releases page](https://github.com/navyansh007/LogLens/releases), then:
 
 ```bash
 tar -xzf loglens-*-linux-x86_64.tar.gz
@@ -37,8 +37,8 @@ tar -xzf loglens-*-linux-x86_64.tar.gz
 You need a C++17 compiler, CMake 3.14+ and git (CMake downloads FTXUI for the dashboard).
 
 ```bash
-git clone <repo url>
-cd loglens
+git clone https://github.com/navyansh007/LogLens.git
+cd LogLens
 cmake -B build
 cmake --build build
 ./build/loglens --help
