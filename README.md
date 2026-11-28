@@ -12,6 +12,12 @@ Top IPs:        10.0.0.15 (1,281)  45.33.12.9 (1,276)  198.51.100.23 (1,271)
 Busiest minute: 12:37 (150 requests)
 ```
 
+## Demo
+
+![LogLens dashboard](docs/demo.gif)
+
+Full demo video: [docs/demo.mp4](docs/demo.mp4). Every terminal shot in it was recorded from a real session on Ubuntu 24.04.
+
 ## Features
 
 - Reads the "combined" access log format used by Nginx and Apache
